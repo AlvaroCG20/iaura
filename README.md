@@ -30,13 +30,3 @@ La plataforma usa Claude Haiku, a través de GitHub Copilot CLI, para adaptar en
 | Servidor | Python y FastAPI |
 | Base de datos | PostgreSQL |
 | Publicación | Docker Compose y Caddy |
-
-## Estructura
-
-```
-backend/    API, reglas de negocio y migraciones
-frontend/   plataforma web
-deploy/     esquema inicial de la base de datos y configuración del servidor
-```
-
-
