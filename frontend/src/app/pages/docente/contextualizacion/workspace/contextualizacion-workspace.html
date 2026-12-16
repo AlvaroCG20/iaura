@@ -1,0 +1,283 @@
+<app-page-header titulo="Contextualización IA" [subtitulo]="subtitulo()" [migajas]="migajas()">
+  @if (ctxData) {
+    <a acciones class="btn btn-secondary" [routerLink]="['/docente/sesiones', idSesion]">
+      {{ ctxData.sesion_cerrada ? 'Ver resultados de la actividad' : 'Resultados y cierre de la actividad' }}
+      <app-icon name="arrow-right" [size]="16" />
+    </a>
+  }
+</app-page-header>
+
+@if (uiMessage) {
+  <div class="mensaje" [class]="'mensaje ' + uiMessage.type" [attr.role]="uiMessage.type === 'error' ? 'alert' : 'status'">
+    <span>{{ uiMessage.text }}</span>
+    <button type="button" class="btn btn-ghost btn-sm" aria-label="Cerrar mensaje" (click)="uiMessage = null">Cerrar</button>
+  </div>
+}
+
+@if (estadoResuelto() && !sesionEnCurso()) {
+  <div class="aviso" role="status">
+    <strong>Historial de solo lectura</strong>
+    <span>Esta sesión está cerrada. Puedes revisar y exportar sus plantillas, pero ya no es posible generarlas, editarlas ni aplicarlas.</span>
+  </div>
+}
+
+<section class="panel" aria-labelledby="ctx-titulo">
+  <header class="encabezado">
+    <div>
+      <h2 id="ctx-titulo">Contextualización de preguntas</h2>
+      <p>
+        Genera, revisa y aprueba escenarios narrativos adaptados a los intereses reales del curso.
+        @if (ctxData?.es_grupo_experimental) {
+          <span class="chip chip-exp">Sala Experimental (G3) · Recibe preguntas contextualizadas</span>
+        } @else {
+          <span class="chip">Sala Control · Recibe preguntas originales</span>
+        }
+      </p>
+    </div>
+
+    <div class="acciones">
+      @if (sesionEnCurso()) {
+        @if (ctxData && ctxData.total_plantillas > 0) {
+          <button type="button" class="btn btn-primary" [disabled]="generandoCtx || eliminandoCtx" (click)="generarContextualizaciones()"
+            title="Vuelve a generar las plantillas rechazadas o fallidas y completa las que falten; conserva las aprobadas y pendientes">
+            {{ generandoCtx ? 'Regenerando en segundo plano…' : 'Regenerar' }}
+          </button>
+          <button type="button" class="btn btn-secondary peligro" [disabled]="generandoCtx || eliminandoCtx" (click)="eliminarPlantillas()"
+            title="Borra todas las plantillas y vuelve al estado inicial">
+            {{ eliminandoCtx ? 'Eliminando…' : 'Eliminar todas las plantillas' }}
+          </button>
+        } @else {
+          <button type="button" class="btn btn-primary" [disabled]="generandoCtx || eliminandoCtx" (click)="generarContextualizaciones()">
+            {{ generandoCtx ? 'Generando en segundo plano…' : 'Generar contextualizaciones' }}
+          </button>
+        }
+      }
+      <button type="button" class="btn btn-secondary" (click)="exportarPlantillas()" title="Descargar archivo JSON con las plantillas">
+        <app-icon name="download" [size]="16" /> Exportar JSON
+      </button>
+      @if (sesionEnCurso()) {
+        <label class="btn btn-secondary" title="Subir archivo JSON con plantillas">
+          <app-icon name="upload" [size]="16" /> Importar JSON
+          <input type="file" accept=".json" class="oculto" (change)="importarPlantillas($event)" />
+        </label>
+      }
+    </div>
+  </header>
+
+  @if (trabajoProgreso && trabajoProgreso.estado === 'en_progreso') {
+    <div class="progreso" role="status">
+      <div class="progreso-cabeza">
+        <strong>Generando contextualizaciones con IA…</strong>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="cancelarGeneracion()">Cancelar</button>
+      </div>
+      <progress max="100" [value]="trabajoProgreso.porcentaje_avance" [attr.aria-label]="'Generación de contextualizaciones: ' + trabajoProgreso.porcentaje_avance + '%'"></progress>
+      <dl class="progreso-datos">
+        <div><dt>Preguntas analizadas</dt><dd class="num">{{ trabajoProgreso.preguntas_procesadas }} / {{ trabajoProgreso.total_preguntas }}</dd></div>
+        <div><dt>Plantillas listas</dt><dd class="num ok">{{ trabajoProgreso.plantillas_listas }}</dd></div>
+        <div><dt>Tiempo transcurrido</dt><dd class="num">{{ trabajoProgreso.segundos_transcurridos }} s</dd></div>
+        <div><dt>Tiempo estimado restante</dt><dd class="num">{{ trabajoProgreso.segundos_estimados_restantes !== null ? '~' + trabajoProgreso.segundos_estimados_restantes + ' s' : 'Calculando…' }}</dd></div>
+      </dl>
+      <p class="progreso-mensaje">{{ trabajoProgreso.mensaje }}</p>
+    </div>
+  }
+
+  @if (ctxData?.preguntas_base?.length) {
+    <details class="base" [open]="ctxData!.total_plantillas === 0">
+      <summary>
+        <strong>Preguntas base de la actividad ({{ ctxData!.preguntas_base!.length }})</strong>
+        <span>Las originales que se contextualizarán</span>
+      </summary>
+      <p>
+        Estas son las preguntas asociadas a esta actividad. A partir de ellas la IA generará las plantillas contextualizadas; los números coinciden con los de las plantillas y los filtros.
+      </p>
+      <ol class="plantillas base-lista">
+        @for (q of ctxData!.preguntas_base!; track q.id_pregunta) {
+          <li class="plantilla">
+            <header>
+              <strong>Pregunta {{ q.numero_pregunta }}</strong>
+              <span class="etiquetas">
+                @for (o of q.oas; track o.id_oa) { <span class="chip" [title]="o.eje ?? ''">{{ o.codigo }}@if (o.eje) { · {{ o.eje }} }</span> }
+                @if (q.n_plantillas === 0) {
+                  <span class="chip">Sin plantillas aún</span>
+                } @else {
+                  <span class="chip" [class.ok-chip]="q.n_aprobadas > 0">{{ q.n_plantillas }} {{ q.n_plantillas === 1 ? 'plantilla' : 'plantillas' }} · {{ q.n_aprobadas }} {{ q.n_aprobadas === 1 ? 'aprobada' : 'aprobadas' }}</span>
+                }
+              </span>
+            </header>
+            <div class="bloque"><app-math-text [text]="q.enunciado" /></div>
+            <ul class="alternativas">
+              @for (alt of q.alternativas; track alt.id_alternativa; let i = $index) {
+                <li [class.correcta]="alt.es_correcta">
+                  <strong>{{ letra(i) }})</strong>
+                  <app-math-text [text]="alt.texto" />
+                  @if (alt.es_correcta) { <span class="chip ok-chip">Correcta</span> }
+                </li>
+              }
+            </ul>
+          </li>
+        }
+      </ol>
+    </details>
+  }
+
+  @if (loadingCtx) {
+    <p class="estado">Cargando catálogo de contextualizaciones…</p>
+  } @else if (errorCtx) {
+    <div class="vacio" role="alert">
+      <strong>No se pudo cargar la contextualización.</strong>
+      <p>{{ errorCtx }}</p>
+      <button type="button" class="btn btn-secondary" (click)="cargarContextualizaciones()">Reintentar carga</button>
+    </div>
+  } @else if (!ctxData || ctxData.total_plantillas === 0) {
+    <div class="vacio">
+      <strong>Aún no se han generado plantillas contextualizadas para esta actividad.</strong>
+      <p>Presiona «Generar contextualizaciones» para que la IA analice los intereses de los estudiantes matriculados y elabore las plantillas adaptadas a partir de las preguntas base de arriba.</p>
+    </div>
+  } @else {
+    <div class="metricas">
+      <span class="chip">Total: <strong>{{ ctxData.total_plantillas }}</strong></span>
+      <span class="chip ok-chip">Aprobadas: <strong>{{ ctxData.total_aprobadas }}</strong></span>
+      <span class="chip">Pendientes: <strong>{{ ctxData.total_generadas }}</strong></span>
+      <span class="chip warn-chip">Fallidas: <strong>{{ ctxData.total_fallidas }}</strong></span>
+      <span class="chip">Visibles con el filtro: <strong>{{ plantillasFiltradas.length }}</strong></span>
+    </div>
+
+    <div class="filtros-panel">
+      <div class="filtros-cabeza">
+        <strong>Filtros combinados</strong>
+        @if (hayFiltrosActivos) { <button type="button" class="btn btn-ghost btn-sm" (click)="limpiarTodosLosFiltros()">Limpiar filtros</button> }
+      </div>
+      <div class="filtro-fila"><span>Por pregunta</span>
+        <div class="fichas">
+          @for (num of preguntasDisponibles; track num) {
+            <button type="button" class="ficha" [attr.aria-pressed]="filtroPreguntas.has(num)" (click)="toggleFiltroPregunta(num)">#{{ num }}</button>
+          }
+        </div>
+      </div>
+      <div class="filtro-fila"><span>Por categoría</span>
+        <div class="fichas">
+          @for (c of categoriasDisponibles; track c.id_categoria) {
+            <button type="button" class="ficha" [attr.aria-pressed]="filtroCategorias.has(c.id_categoria)" (click)="toggleFiltroCategoria(c.id_categoria)">{{ c.nombre }}</button>
+          }
+        </div>
+      </div>
+      <div class="filtro-fila"><span>Por estado</span>
+        <div class="fichas">
+          @for (est of estadosDisponibles; track est.key) {
+            <button type="button" class="ficha" [attr.aria-pressed]="filtroEstados.has(est.key)" (click)="toggleFiltroEstado(est.key)">{{ est.label }}</button>
+          }
+        </div>
+      </div>
+      @if (hayFiltrosActivos) {
+        <div class="filtros-accion">
+          <span>Mostrando <strong>{{ plantillasFiltradas.length }}</strong> de <strong>{{ ctxData.total_plantillas }}</strong> plantillas.</span>
+          @if (sesionEnCurso()) {
+            <button type="button" class="btn btn-primary btn-sm" (click)="aprobarSeleccionadasFiltradas()">Aprobar plantillas visibles</button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="plantillas">
+      @if (plantillasFiltradas.length === 0) {
+        <div class="vacio">
+          <p>No hay plantillas que coincidan con los filtros elegidos.</p>
+          <button type="button" class="btn btn-secondary" (click)="limpiarTodosLosFiltros()">Limpiar filtros</button>
+        </div>
+      }
+      @for (p of plantillasVisibles; track p.id_contextualizacion) {
+        <article class="plantilla" [class.aprobada]="p.estado === 'aprobada'" [class.rechazada]="p.estado === 'rechazada' || p.estado === 'fallida'">
+          <header>
+            <div class="etiquetas">
+              <strong>Pregunta {{ p.numero_pregunta || p.id_pregunta }}</strong>
+              @if (p.id_categoria !== null) {
+                <span class="chip">{{ p.nombre_categoria }}</span>
+                <span class="chip">{{ p.tipo_detalle }}</span>
+              } @else {
+                <span class="chip">Resultado general</span>
+              }
+              @if (!p.es_contextualizable) { <span class="chip">Se recomienda el enunciado original</span> }
+            </div>
+            <app-status-pill [texto]="etiqueta(p.estado).texto" [tono]="etiqueta(p.estado).tono" />
+          </header>
+
+          <div class="comparativa">
+            <div class="bloque">
+              <span class="titulo-bloque">Enunciado original</span>
+              <app-math-text [text]="p.enunciado_original" />
+            </div>
+            <div class="bloque">
+              <span class="titulo-bloque">Plantilla con marcadores ({{ '{' }}INTERES{{ '}' }})</span>
+              <app-math-text [text]="p.enunciado_plantilla" />
+              <span class="titulo-bloque separado">Ejemplo con datos reales</span>
+              <app-math-text [text]="p.enunciado_ejemplo_renderizado" />
+            </div>
+          </div>
+
+          @if (p.alternativas && p.alternativas.length > 0) {
+            <div class="bloque">
+              <span class="titulo-bloque">Alternativas adaptadas</span>
+              <ul class="alternativas">
+                @for (alt of p.alternativas; track alt.id_alternativa) {
+                  <li><span>Original: <app-math-text [text]="alt.texto_original" /></span><app-icon name="arrow-right" [size]="14" /><span>Adaptada: <app-math-text [text]="alt.texto_ctx" /></span></li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (p.motivo_rechazo) {
+            <p class="observacion"><strong>Observación:</strong> {{ p.motivo_rechazo }}</p>
+          }
+
+          <footer>
+            <span class="meta">
+              @if (p.modelo_usado) { Generada con {{ p.modelo_usado }} }
+              @if (p.tokens_usados) { · {{ p.tokens_usados }} tokens }
+            </span>
+            @if (sesionEnCurso()) {
+              <span class="acciones-plantilla">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="editarPlantillaPrompt(p)" title="Editar texto de la plantilla"><app-icon name="pencil" [size]="14" /> Editar</button>
+                @if (p.estado !== 'aprobada') { <button type="button" class="btn btn-primary btn-sm" (click)="cambiarEstadoPlantilla(p, 'aprobada')">Aprobar</button> }
+                @if (p.estado !== 'rechazada') { <button type="button" class="btn btn-secondary btn-sm peligro" (click)="cambiarEstadoPlantilla(p, 'rechazada')">Rechazar</button> }
+              </span>
+            }
+          </footer>
+        </article>
+      }
+    </div>
+    @if (plantillasVisibles.length < plantillasFiltradas.length) {
+      <div class="mas">
+        <p>Mostrando {{ plantillasVisibles.length }} de {{ plantillasFiltradas.length }} resultados.</p>
+        <button type="button" class="btn btn-secondary" (click)="mostrarMasPlantillas()">Mostrar 12 más</button>
+      </div>
+    }
+  }
+</section>
+
+<dialog #confirmDialog class="dialogo" (close)="confirmState = null">
+  @if (confirmState) {
+    <div class="dialogo-cuerpo">
+      <h2>{{ confirmState.title }}</h2>
+      <p>{{ confirmState.description }}</p>
+      <div class="dialogo-acciones">
+        <button type="button" class="btn btn-secondary" (click)="cerrarConfirmacion()">Conservar estado actual</button>
+        <button type="button" class="btn" [class.btn-danger]="confirmState.destructive" [class.btn-primary]="!confirmState.destructive" (click)="confirmarAccion()">{{ confirmState.actionLabel }}</button>
+      </div>
+    </div>
+  }
+</dialog>
+
+<dialog #editorDialog class="dialogo" (close)="editorState = null">
+  @if (editorState) {
+    <form class="dialogo-cuerpo" (submit)="$event.preventDefault(); guardarEditor()">
+      <h2>{{ editorState.mode === 'edit' ? 'Editar y aprobar plantilla' : 'Rechazar plantilla' }}</h2>
+      <p>{{ editorState.mode === 'edit' ? 'Conserva {INTERES}, los números y la estructura matemática.' : 'Registra un motivo que ayude a corregir la siguiente generación.' }}</p>
+      <label for="editor-value">{{ editorState.mode === 'edit' ? 'Enunciado contextualizado' : 'Motivo del rechazo' }}</label>
+      <textarea id="editor-value" name="editorValue" class="field" rows="8" [(ngModel)]="editorState.value" required></textarea>
+      <div class="dialogo-acciones">
+        <button type="button" class="btn btn-secondary" (click)="cerrarEditor()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+      </div>
+    </form>
+  }
+</dialog>

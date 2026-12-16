@@ -1,0 +1,30 @@
+# Dependencias del backend (versiones fijadas para reproducibilidad)
+fastapi==0.140.7
+uvicorn[standard]==0.51.0
+sqlalchemy==2.0.51
+psycopg2-binary==2.9.12
+pydantic==2.13.4
+pydantic-settings==2.14.2
+python-dotenv==1.2.2
+alembic==1.18.5
+
+# Seguridad: JWT + hashing bcrypt
+python-jose[cryptography]==3.5.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+
+httpx==0.28.1
+
+# IA / GitHub Copilot SDK
+github-copilot-sdk>=0.1.0
+
+# Imagenes de preguntas y texto matematico
+matplotlib==3.11.2
+pylatexenc==2.11
+
+# Reportes descargables del docente
+reportlab==5.1.0
+openpyxl==3.1.5
+sympy==1.14.0
+tzdata==2026.6
+scipy==1.17.1

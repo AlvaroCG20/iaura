@@ -1,0 +1,24 @@
+# Entorno y credenciales
+.env
+*.pem
+credentials*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Artefactos generados
+static/preguntas/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Respaldos de la base (contienen datos y hashes)
+backups/

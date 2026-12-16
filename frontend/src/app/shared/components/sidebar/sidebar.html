@@ -1,0 +1,46 @@
+<aside class="sidebar" [class.abierto]="abierto()">
+  <div class="marca">
+    <img class="logo" src="brand/icono-app-oscuro-96.png" alt="" width="40" height="40" />
+    <span class="marca-texto">
+      <strong>IAura</strong>
+      <span>{{ subtitulo() }}</span>
+    </span>
+    <button #botonMenu type="button" class="menu-toggle" [attr.aria-expanded]="abierto()" aria-controls="navegacion-principal"
+      [attr.aria-label]="abierto() ? 'Cerrar menú' : 'Abrir menú'" (click)="alternar()">
+      <app-icon [name]="abierto() ? 'x' : 'menu'" [size]="22" />
+    </button>
+  </div>
+
+  @if (abierto()) { <div class="telon" (click)="cerrar(true)" aria-hidden="true"></div> }
+
+  <div class="panel" id="navegacion-principal">
+    <nav aria-label="Navegación principal">
+      <ul>
+        @for (item of visibles(); track item.ruta) {
+          <li>
+            <a #enlace class="enlace" [routerLink]="item.ruta" routerLinkActive="activo" ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: item.exacto ?? false }" (click)="cerrar()">
+              <app-icon [name]="item.icono" [size]="20" />
+              <span class="etiqueta">{{ item.etiqueta }}</span>
+              @if (item.insignia) { <span class="pronto">{{ item.insignia }}</span> }
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="pie">
+      <a class="usuario" [routerLink]="perfilRuta()" routerLinkActive="activo" aria-label="Ver mi perfil" (click)="cerrar()">
+        <span class="avatar" aria-hidden="true">{{ iniciales() }}</span>
+        <span class="datos">
+          <strong>{{ usuario()?.nombre_usuario || 'Mi cuenta' }}</strong>
+          <span>{{ usuario()?.rol?.nombre || '' }}</span>
+        </span>
+        <app-icon name="chevron-right" [size]="16" />
+      </a>
+      <button type="button" class="salir" (click)="cerrarSesion()">
+        <app-icon name="log-out" [size]="18" /> Cerrar sesión
+      </button>
+    </div>
+  </div>
+</aside>

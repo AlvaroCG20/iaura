@@ -1,0 +1,77 @@
+[
+ {
+  "codigo": "OA 1",
+  "eje": "Números",
+  "texto": "Calcular operaciones con números racionales en forma simbólica."
+ },
+ {
+  "codigo": "OA 2",
+  "eje": "Números",
+  "texto": "Mostrar que comprenden las potencias de base racional y exponente entero:\n- Transfiriendo propiedades de la multiplicación y división de potencias a los ámbitos numéricos correspondientes.\n- Relacionándolas con el crecimiento y decrecimiento de cantidades.\n- Resolviendo problemas de la vida diaria y otras asignaturas."
+ },
+ {
+  "codigo": "OA 3",
+  "eje": "Álgebra y funciones",
+  "texto": "Desarrollar los productos notables de manera concreta, pictórica y simbólica:\n- Transformando productos en sumas y viceversa.\n- Aplicándolos a situaciones concretas.\n- Completando el cuadrado del binomio.\n- Utilizándolas en la reducción y desarrollo de expresiones algebraicas."
+ },
+ {
+  "codigo": "OA 4",
+  "eje": "Álgebra y funciones",
+  "texto": "Resolver sistemas de ecuaciones lineales (2x2) relacionados con problemas de la vida diaria y de otras asignaturas, mediante representaciones gráficas y simbólicas, de manera manual y/o con software educativo."
+ },
+ {
+  "codigo": "OA 5",
+  "eje": "Álgebra y funciones",
+  "texto": "Graficar relaciones lineales en dos variables de la forma f(x, y) = ax + by; por ejemplo: un haz de rectas paralelas en el plano cartesiano, líneas de nivel en planos inclinados (techo), propagación de olas en el mar y la formación de algunas capas de rocas:\n- Creando tablas de valores con a, b fijo y x, y variable.\n- Representando una ecuación lineal dada por medio de un gráfico, de manera manual y/o con software educativo.\n- Escribiendo la relación entre las variables de un gráfico dado; por ejemplo, variando c en la ecuación ax + by = c ; (a, b, c ϵ Q) (decimales hasta la décima)."
+ },
+ {
+  "codigo": "OA 6",
+  "eje": "Geometría",
+  "texto": "Desarrollar la fórmula de los valores del área y del perímetro de sectores y segmentos circulares, respectivamente, a partir de ángulos centrales de 60°, 90°, 120° y 180°, por medio de representaciones concretas."
+ },
+ {
+  "codigo": "OA 7",
+  "eje": "Geometría",
+  "texto": "Desarrollar las fórmulas para encontrar el área de la superficie y el volumen del cono:\n- Desplegando la red del cono para la fórmula del área de superficie.\n- Experimentando de manera concreta para encontrar la relación entre el volumen del cilindro y el cono.\n- Aplicando las fórmulas a la resolución de problemas geométricos y de la vida diaria."
+ },
+ {
+  "codigo": "OA 8",
+  "eje": "Geometría",
+  "texto": "Mostrar que comprenden el concepto de homotecia:\n- Relacionándola con la perspectiva, el funcionamiento de instrumentos ópticos y el ojo humano.\n- Midiendo segmentos adecuados para determinar las propiedades de la homotecia.\n- Aplicando propiedades de la homotecia en la construcción de objetos, de manera manual y/o con software educativo.\n- Resolviendo problemas de la vida cotidiana y de otras asignaturas."
+ },
+ {
+  "codigo": "OA 9",
+  "eje": "Geometría",
+  "texto": "Desarrollar el teorema de Tales mediante las propiedades de la homotecia, para aplicarlo en la resolución de problemas."
+ },
+ {
+  "codigo": "OA 10",
+  "eje": "Geometría",
+  "texto": "Aplicar propiedades de semejanza y de proporcionalidad a modelos a escala y otras situaciones de la vida diaria y otras asignaturas."
+ },
+ {
+  "codigo": "OA 11",
+  "eje": "Geometría",
+  "texto": "Representar el concepto de homotecia de forma vectorial, relacionándolo con el producto de un vector por un escalar, de manera manual y/o con software educativo."
+ },
+ {
+  "codigo": "OA 12",
+  "eje": "Probabilidad y estadística",
+  "texto": "Registrar distribuciones de dos características distintas, de una misma población, en una tabla de doble entrada y en una nube de puntos."
+ },
+ {
+  "codigo": "OA 13",
+  "eje": "Probabilidad y estadística",
+  "texto": "Comparar poblaciones mediante la confección de gráficos \"xy\" para dos atributos de muestras, de manera concreta y pictórica:\n- Utilizando nubes de puntos en dos colores.\n- Separando la nube por medio de una recta trazada de manera intuitiva."
+ },
+ {
+  "codigo": "OA 14",
+  "eje": "Probabilidad y estadística",
+  "texto": "Desarrollar las reglas de las probabilidades, la regla aditiva, la regla multiplicativa y la combinación de ambas, de manera concreta, pictórica y simbólica, de manera manual y/o con software educativo, en el contexto de la resolución de problemas."
+ },
+ {
+  "codigo": "OA 15",
+  "eje": "Probabilidad y estadística",
+  "texto": "Mostrar que comprenden el concepto de azar:\n- Experimentando con la tabla de Galton y con paseos aleatorios sencillos de manera manual y/o con software educativo.\n- Realizando análisis estadísticos, empezando por frecuencias relativas.\n- Utilizando probabilidades para describir el comportamiento azaroso.\n- Resolviendo problemas de la vida diaria y de otras asignaturas."
+ }
+]

@@ -1,0 +1,29 @@
+# Claves y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+
+# Respaldos y datos de personas
+backups/
+*.dump
+*.csv
+*.xlsx
+
+# Archivos generados
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+dist/
+.angular/
+backend/static/preguntas/
+
+# Editor y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

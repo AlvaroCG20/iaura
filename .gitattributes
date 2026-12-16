@@ -1,0 +1,8 @@
+# Git normaliza los fines de línea solos (en tu Windows se ven como CRLF, en GitHub se guardan como LF)
+* text=auto
+*.sh text eol=lf
+.githooks/* text eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

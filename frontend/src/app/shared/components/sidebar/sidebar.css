@@ -1,0 +1,45 @@
+:host { display: block; flex: none; }
+
+.sidebar { position: sticky; top: 0; z-index: 40; display: flex; flex-direction: column; width: 16.5rem; height: 100dvh; background: var(--color-nav); color: var(--color-nav-ink); }
+
+.marca { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-m) var(--space-s) var(--space-s); }
+.logo { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 0.6rem; }
+.marca-texto { display: grid; line-height: 1.2; }
+.marca-texto strong { color: var(--color-on-primary); font-size: var(--step-1); letter-spacing: -0.01em; }
+.marca-texto span { font-size: var(--step--1); color: var(--color-ink-subtle); }
+.menu-toggle { display: none; }
+
+.panel { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: var(--space-xs) var(--space-xs) var(--space-s); }
+nav { flex: 1; overflow-y: auto; }
+ul { display: grid; gap: var(--space-3xs); margin: 0; padding: 0; list-style: none; }
+
+.enlace { position: relative; display: flex; align-items: center; gap: var(--space-xs); min-height: 2.75rem; padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-control); color: var(--color-nav-ink); font-size: 0.9375rem; font-weight: 500; text-decoration: none; transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+.enlace:hover { background: var(--color-nav-hover); color: var(--color-on-primary); }
+.enlace.activo { background: var(--color-nav-active); color: var(--color-on-primary); font-weight: 600; }
+.enlace.activo::before { content: ''; position: absolute; inset: 0.5rem auto 0.5rem 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--color-primary); }
+.etiqueta { flex: 1; }
+.pronto { padding: 0.0625rem var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-nav-hover); color: var(--color-nav-ink); font-size: 0.6875rem; font-weight: 600; }
+
+.pie { display: grid; gap: var(--space-2xs); padding-top: var(--space-s); border-top: 1px solid var(--color-nav-active); }
+.usuario { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-2xs); border-radius: var(--radius-control); color: var(--color-nav-ink); text-decoration: none; transition: background var(--dur-fast) var(--ease); }
+.usuario:hover, .usuario.activo { background: var(--color-nav-hover); }
+.avatar { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-on-primary); font-size: 0.8125rem; font-weight: 700; }
+.datos { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.datos strong { overflow: hidden; color: var(--color-on-primary); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
+.datos span { font-size: var(--step--1); color: var(--color-ink-subtle); }
+.salir { display: flex; align-items: center; gap: var(--space-xs); min-height: 2.5rem; padding: var(--space-2xs) var(--space-xs); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-nav-ink); font-size: 0.875rem; font-weight: 500; text-align: left; }
+.salir:hover { background: var(--color-nav-hover); color: var(--color-on-primary); }
+
+.enlace:focus-visible, .usuario:focus-visible, .salir:focus-visible, .menu-toggle:focus-visible { outline-color: var(--color-on-primary); outline-offset: -2px; }
+
+/* Móvil: barra superior fija y menú lateral con fondo atenuado. */
+@media (max-width: 48rem) {
+  :host { position: sticky; top: 0; z-index: 40; }
+  .sidebar { position: static; width: 100%; height: auto; }
+  .marca { padding: var(--space-xs) var(--space-s); }
+  .menu-toggle { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-left: auto; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-on-primary); }
+  .menu-toggle:hover { background: var(--color-nav-hover); }
+  .panel { position: fixed; inset: 0 auto 0 0; z-index: 50; width: min(18rem, 86vw); padding-top: var(--space-l); background: var(--color-nav); box-shadow: var(--shadow-md); visibility: hidden; transform: translateX(-100%); transition: transform var(--dur) var(--ease), visibility 0s linear var(--dur); }
+  .abierto .panel { visibility: visible; transform: none; transition: transform var(--dur) var(--ease); }
+  .telon { position: fixed; inset: 0; z-index: 45; background: var(--color-overlay); }
+}

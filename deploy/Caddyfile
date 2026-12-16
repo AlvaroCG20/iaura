@@ -1,0 +1,25 @@
+# {$DOMINIO} viene del archivo .env (por ejemplo: iaura.cl). Caddy pide y renueva solo el certificado HTTPS.
+{$DOMINIO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# La API y las imágenes de las preguntas las atiende el backend; el resto es el sitio web.
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+	handle /static/* {
+		reverse_proxy backend:8000
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

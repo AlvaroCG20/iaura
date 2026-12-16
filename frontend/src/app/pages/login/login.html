@@ -1,0 +1,109 @@
+<main class="login">
+  <section class="marca" aria-label="Presentación de IAura">
+    <div class="cielo" aria-hidden="true">
+      <span class="estrella e1"></span><span class="estrella e2"></span><span class="estrella e3"></span>
+      <span class="estrella e4"></span><span class="estrella e5"></span><span class="estrella e6"></span><span class="estrella e7"></span><span class="estrella e8"></span><span class="estrella e9"></span>
+    </div>
+
+    <div class="contenido-marca">
+      <div class="logo" role="img" aria-label="IAura, plataforma educativa">
+        <img class="logo-marca" src="brand/marca-oscuro.png" width="618" height="538" alt="" />
+        <span class="logo-nombre" aria-hidden="true">IAura</span>
+        <span class="logo-rotulo" aria-hidden="true">Plataforma educativa</span>
+      </div>
+      <div class="lema">
+        <p class="lema-titulo">Cada respuesta cuenta.<br />Cada aprendizaje importa.</p>
+        <p class="lema-detalle">Descubre tus avances, reconoce tus fortalezas y encuentra nuevas oportunidades para aprender.</p>
+      </div>
+    </div>
+
+    <svg class="montanas" viewBox="0 0 800 160" preserveAspectRatio="none" aria-hidden="true">
+      <path class="lejana" d="M0 160V92l90-52 70 38 110-70 120 78 90-46 130 74 80-40 110 60v46z" />
+      <path class="cercana" d="M0 160v-40l120-44 90 40 130-62 140 76 110-52 120 56 90-30v56z" />
+    </svg>
+  </section>
+
+  <section class="acceso">
+    <div class="tarjeta">
+      <h1 id="titulo-acceso">Te damos la bienvenida</h1>
+      <p class="subtitulo">Ingresa con tu número de estudiante y tu contraseña para continuar.</p>
+
+      @if (motivoCierre(); as m) {
+        <div class="banner-info" role="status">
+          <app-icon name="info" [size]="18" />
+          <div>
+            <strong>{{ m.titulo }}</strong>
+            <span>{{ m.detalle }}</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm cerrar-aviso" aria-label="Cerrar este aviso" (click)="motivoCierre.set(null)">Cerrar</button>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="ingresar()" novalidate aria-labelledby="titulo-acceso">
+        <div class="grupo">
+          <label for="numero">Número de estudiante</label>
+          <div class="campo-icono">
+            <app-icon class="adorno" name="user" [size]="18" />
+            <input #campoNumero id="numero" type="text" inputmode="numeric" class="field con-icono" formControlName="numero" placeholder="Ej.: 4521"
+              autocomplete="username" spellcheck="false" [attr.maxlength]="largoMaximo"
+              (input)="alEscribirNumero($any($event.target).value)"
+              [class.invalido]="numero.invalid && numero.touched" aria-describedby="numero-ayuda numero-error"
+              [attr.aria-invalid]="numero.invalid && numero.touched" />
+          </div>
+          <span class="ayuda" id="numero-ayuda">Es el número que te entregó tu profesor. Solo dígitos.</span>
+          @if (numero.touched && numero.hasError('required')) {
+            <span class="error" id="numero-error">Ingresa tu número de estudiante.</span>
+          } @else if (numero.touched && numero.hasError('numeroInvalido')) {
+            <span class="error" id="numero-error">Revisa tu número: solo lleva dígitos, sin puntos ni guiones.</span>
+          }
+        </div>
+
+        <div class="grupo">
+          <label for="password">Contraseña</label>
+          <div class="campo-icono">
+            <app-icon class="adorno" name="lock" [size]="18" />
+            <input #campoClave id="password" [type]="mostrarClave() ? 'text' : 'password'" class="field con-icono con-boton"
+              formControlName="password" placeholder="Tu contraseña" autocomplete="current-password" spellcheck="false"
+              (keydown)="detectarMayusculas($event)" (keyup)="detectarMayusculas($event)"
+              [class.invalido]="password.invalid && password.touched" aria-describedby="password-error"
+              [attr.aria-invalid]="password.invalid && password.touched" />
+            <button type="button" class="ver-clave" (click)="alternarClave()" [attr.aria-pressed]="mostrarClave()"
+              [attr.aria-label]="mostrarClave() ? 'Ocultar clave' : 'Mostrar clave'">
+              <app-icon [name]="mostrarClave() ? 'eye-off' : 'eye'" [size]="18" />
+            </button>
+          </div>
+          @if (mayusculas()) {
+            <span class="aviso" role="status"><app-icon name="triangle-alert" [size]="14" /> Tienes las mayúsculas activadas.</span>
+          }
+          @if (password.touched && password.invalid) {
+            <span class="error" id="password-error">Ingresa tu contraseña de al menos 4 caracteres.</span>
+          }
+        </div>
+
+        <label class="recordar">
+          <input type="checkbox" formControlName="recordar" />
+          <span>Recordarme en este equipo <small>(solo guarda tu número de estudiante)</small></span>
+        </label>
+
+        @if (error()) {
+          <div class="banner-error" role="alert">
+            <app-icon name="circle-alert" [size]="18" />
+            <div>
+              <strong>{{ error() }}</strong>
+              <span>Si olvidaste tu contraseña, pídele ayuda a tu docente.</span>
+            </div>
+          </div>
+        }
+
+        <button type="submit" class="btn btn-primary entrar" [disabled]="cargando()" [attr.aria-busy]="cargando()">
+          @if (cargando()) {
+            <span class="giro" aria-hidden="true"></span> Ingresando…
+          } @else {
+            Ingresar <app-icon name="arrow-right" [size]="18" />
+          }
+        </button>
+      </form>
+    </div>
+    <p class="pie">IAura · Plataforma educativa</p>
+  </section>
+</main>

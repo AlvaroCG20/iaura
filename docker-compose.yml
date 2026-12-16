@@ -1,0 +1,60 @@
+# Pone en marcha toda la plataforma en un servidor: base de datos + backend + sitio web con HTTPS.
+# Uso: ver docs/DESPLIEGUE.md. Las claves se leen del archivo ".env" que está junto a este archivo (copia deploy/.env.example).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: taob
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: taob
+    volumes:
+      - db_datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taob -d taob"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # Sin "ports": la base de datos NO se abre a internet; solo el backend puede hablarle.
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENTORNO: produccion
+      DATABASE_URL: postgresql+psycopg2://taob:${DB_PASSWORD}@db:5432/taob
+      SECRET_KEY: ${SECRET_KEY}
+      ADMIN_API_KEY: ${ADMIN_API_KEY}
+      IA_DOCENTE_ID: ${IA_DOCENTE_ID:-2}
+      JUEGO_EXIGE_TOKEN: ${JUEGO_EXIGE_TOKEN:-true}
+      COPILOT_GITHUB_TOKEN: ${COPILOT_GITHUB_TOKEN:-}
+      COPILOT_MODEL: ${COPILOT_MODEL:-claude-haiku-5.5}
+      BACKEND_CORS_ORIGINS: '["https://${DOMINIO}"]'
+    volumes:
+      - imagenes_preguntas:/app/static
+      - respaldos_app:/app/backups
+    # Sin "ports": solo el sitio web (Caddy) lo alcanza, por la red interna.
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      DOMINIO: ${DOMINIO}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_datos:/data
+
+volumes:
+  db_datos:
+  imagenes_preguntas:
+  respaldos_app:
+  caddy_datos:
